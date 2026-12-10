@@ -5,8 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <script>
     document.documentElement.classList.add("js");
-    if (new URLSearchParams(location.search).get("token_hash")) {
+    var earlyParams = new URLSearchParams(location.search);
+    if (earlyParams.get("token_hash")) {
       document.documentElement.classList.add("needs-confirm");
+    } else if (earlyParams.get("error") || earlyParams.get("error_code") || earlyParams.get("error_description")) {
+      document.documentElement.classList.add("needs-error");
     }
   </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -153,7 +156,98 @@
       margin-bottom: 18px;
     }
     html.needs-confirm .status { display: block; }
-    html.needs-confirm #view-ready { display: none; }
+    html.needs-confirm #view-ready,
+    html.needs-error #view-ready { display: none; }
+    html.needs-error #view-error { display: block; }
+
+    #view-error .sub { margin-bottom: 8px; }
+    .resend-note {
+      font-size: 13px;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.6;
+      margin: 0 0 16px;
+    }
+    #view-error .form-card {
+      padding: 18px;
+      overflow: visible;
+      margin-bottom: 0;
+    }
+    .alert {
+      display: none;
+      margin-bottom: 12px;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .alert.visible { display: block; }
+    .alert-error {
+      background: rgba(232,86,106,.12);
+      border: 1px solid rgba(232,86,106,.25);
+      color: #f48fb1;
+    }
+    .alert-success {
+      background: rgba(78,205,196,.12);
+      border: 1px solid rgba(78,205,196,.25);
+      color: #93efe5;
+    }
+    #view-error .field { margin-bottom: 14px; }
+    #view-error label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--muted);
+      margin-bottom: 7px;
+      font-family: "DM Sans", sans-serif;
+    }
+    #view-error input {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 15px;
+      font-family: inherit;
+    }
+    #view-error input:focus {
+      border-color: var(--orange);
+      outline: 2px solid var(--orange);
+      outline-offset: 2px;
+    }
+    #resend-form .cta {
+      border: 0;
+      font-family: inherit;
+      font-size: 15px;
+      cursor: pointer;
+      padding: 15px;
+      margin-top: 6px;
+      margin-bottom: 0;
+    }
+    #resend-form .cta:disabled {
+      opacity: .45;
+      cursor: not-allowed;
+    }
+    .btn-secondary {
+      width: 100%;
+      display: block;
+      border: 0;
+      border-radius: var(--radius);
+      font-size: 15px;
+      font-weight: 700;
+      text-align: center;
+      text-decoration: none;
+      cursor: pointer;
+      background: var(--surface2);
+      color: var(--muted);
+      padding: 14px;
+      margin-top: 10px;
+    }
+    .btn-secondary:visited { color: var(--muted); }
+    .btn-secondary:active { transform: scale(.98); }
 
     @media (prefers-reduced-motion: no-preference) {
       html.js .logo { animation: pop 0.55s 0.4s cubic-bezier(.34,1.56,.64,1) both; }
@@ -237,8 +331,19 @@
 
     <div id="view-error" hidden>
       <h1 id="error-title">Link unavailable</h1>
-      <p id="error-body" class="sub">This confirmation link is invalid or already used.</p>
-      <a class="cta" href="https://www.amaliticz.com/support">Contact support</a>
+      <p id="error-body" class="sub">This confirmation link is no longer available.</p>
+      <p class="resend-note">A new link is good for 24 hours.</p>
+      <div class="card form-card">
+        <form id="resend-form">
+          <div id="resend-alert" class="alert alert-error" role="status"></div>
+          <div class="field">
+            <label for="resend-email">Email</label>
+            <input id="resend-email" name="email" type="email" autocomplete="email" required maxlength="160" placeholder="name@email.com">
+          </div>
+          <button id="resend-submit" class="cta" type="submit">Resend verification email</button>
+        </form>
+      </div>
+      <a class="btn-secondary" href="https://www.amaliticz.com/support">Contact support</a>
     </div>
   </div>
 </main>
@@ -308,18 +413,45 @@
 
   function showReady() {
     document.documentElement.classList.remove("needs-confirm");
+    document.documentElement.classList.remove("needs-error");
     document.getElementById("status").hidden = true;
     document.getElementById("view-error").hidden = true;
     document.getElementById("view-ready").hidden = false;
   }
 
-  function showError(title, body) {
+  function showAuthError(expired) {
     document.documentElement.classList.remove("needs-confirm");
+    document.documentElement.classList.add("needs-error");
     document.getElementById("status").hidden = true;
     document.getElementById("view-ready").hidden = true;
-    document.getElementById("error-title").textContent = title;
-    document.getElementById("error-body").textContent = body;
+    document.getElementById("error-title").textContent = expired ? "Link expired" : "Link unavailable";
+    document.getElementById("error-body").textContent = expired
+      ? "This confirmation link has expired."
+      : "This confirmation link is no longer available.";
     document.getElementById("view-error").hidden = false;
+  }
+
+  function isExpiredMessage(message) {
+    return (message || "").toLowerCase().indexOf("expired") !== -1;
+  }
+
+  function setResendAlert(message, kind) {
+    var el = document.getElementById("resend-alert");
+    el.textContent = message || "";
+    el.classList.remove("visible", "alert-error", "alert-success");
+    if (!message) return;
+    el.classList.add("visible", kind === "success" ? "alert-success" : "alert-error");
+  }
+
+  function isRateLimit(error) {
+    var message = ((error && error.message) || "").toLowerCase();
+    var code = ((error && error.code) || "").toLowerCase();
+    return error && (error.status === 429 ||
+      code.indexOf("rate") !== -1 ||
+      message.indexOf("rate") !== -1 ||
+      message.indexOf("once every") !== -1 ||
+      message.indexOf("security purposes") !== -1 ||
+      message.indexOf("too many") !== -1);
   }
 
   function withTimeout(promise, ms) {
@@ -337,35 +469,97 @@
       SUPABASE_ANON_KEY.indexOf("__") === -1;
   }
 
+  function getSb() {
+    if (sb) return sb;
+    if (typeof supabase === "undefined" || !supabase.createClient || !supabaseConfigured()) return null;
+    sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    return sb;
+  }
+
   function confirmEmail(tokenHash, type) {
-    if (typeof supabase === "undefined" || !supabase.createClient || !supabaseConfigured()) {
-      showError("Something went wrong", "Email confirmation is not available right now. Contact support and we will help.");
+    var client = getSb();
+    if (!client) {
+      showAuthError(false);
+      setResendAlert("Email confirmation is not available right now. Contact support and we will help.");
       return;
     }
 
-    var sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-    withTimeout(sb.auth.verifyOtp({ token_hash: tokenHash, type: type }), 12000)
+    withTimeout(client.auth.verifyOtp({ token_hash: tokenHash, type: type }), 12000)
       .then(function (result) {
         if (result.error) {
-          var message = (result.error.message || "").toLowerCase();
-          if (message.indexOf("expired") !== -1) {
-            showError("Link expired", "This confirmation link has expired. Open the AmaliticZ app and request a new confirmation email, or contact support.");
-          } else {
-            showError("Link unavailable", "This confirmation link is invalid or already used. Open the AmaliticZ app and request a new confirmation email, or contact support.");
-          }
+          showAuthError(isExpiredMessage(result.error.message));
           return;
         }
         history.replaceState(null, "", window.location.pathname);
         showReady();
       })
       .catch(function () {
-        showError("Something went wrong", "Could not confirm your email right now. Try the link again, or contact support.");
+        showAuthError(false);
       });
   }
 
+  function authErrorOnLoad(params) {
+    var errorCode = params.get("error_code");
+    var errorDesc = params.get("error_description") || "";
+    var errorParam = params.get("error");
+    if (!errorCode && !errorParam && !errorDesc) return false;
+    var expired = errorCode === "otp_expired" || errorDesc.toLowerCase().indexOf("expired") !== -1;
+    showAuthError(expired);
+    return true;
+  }
+
+  var sb = null;
+  var resendForm = document.getElementById("resend-form");
+  var resendEmail = document.getElementById("resend-email");
+  var resendSubmit = document.getElementById("resend-submit");
+
+  resendForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+    setResendAlert("");
+    var email = resendEmail.value.trim();
+    if (!email) {
+      setResendAlert("Enter the email you used to sign up.");
+      return;
+    }
+
+    var client = getSb();
+    if (!client) {
+      setResendAlert("Email confirmation is not available right now. Contact support and we will help.");
+      return;
+    }
+
+    resendSubmit.disabled = true;
+    resendSubmit.textContent = "Sending...";
+    withTimeout(client.auth.resend({
+      type: "signup",
+      email: email,
+      options: { emailRedirectTo: "https://www.amaliticz.com/verified" }
+    }), 12000)
+      .then(function (result) {
+        if (result.error) {
+          if (isRateLimit(result.error)) {
+            setResendAlert("Verification email already sent. Try resend in 1 minute.");
+          } else {
+            setResendAlert("Could not send a verification email right now. Check the email and try again, or contact support.");
+          }
+          return;
+        }
+        setResendAlert("Verification email sent again. The new link is good for 24 hours.", "success");
+      })
+      .catch(function () {
+        setResendAlert("Could not send a verification email right now. Check the email and try again, or contact support.");
+      })
+      .then(function () {
+        resendSubmit.disabled = false;
+        resendSubmit.textContent = "Resend verification email";
+      });
+  });
+
   var confirmParams = new URLSearchParams(window.location.search);
   var tokenHash = confirmParams.get("token_hash");
-  if (tokenHash) {
+  if (authErrorOnLoad(confirmParams)) {
+    /* expired or invalid Auth redirect */
+  } else if (tokenHash) {
     confirmEmail(tokenHash, otpType(confirmParams.get("type")));
   }
 </script>
