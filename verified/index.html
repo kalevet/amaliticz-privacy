@@ -19,7 +19,7 @@
     }
   </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <title>Email Verified – AmaliticZ</title>
+  <title>Open AmaliticZ</title>
   <meta name="theme-color" content="#060608">
   <link rel="icon" href="../Amaliticz_Icon.png" type="image/png">
   <link rel="apple-touch-icon" href="../Amaliticz_Icon.png">
@@ -162,6 +162,8 @@
       margin-bottom: 18px;
     }
     html.needs-confirm .status { display: block; }
+    html.needs-confirm #view-open,
+    html.needs-error #view-open,
     html.needs-confirm #view-ready,
     html.needs-error #view-ready { display: none; }
     html.needs-error #view-error { display: block; }
@@ -301,7 +303,16 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
     <p id="status" class="status">Confirming your email...</p>
 
-    <div id="view-ready">
+    <div id="view-open">
+      <h1>Open the AmaliticZ app</h1>
+      <p class="sub">Head back to the app to log in.</p>
+      <a href="#" onclick="openApp(); return false;" class="cta">Open AmaliticZ App</a>
+      <p class="support">
+        Need help? <a href="https://www.amaliticz.com/support">Contact support</a>
+      </p>
+    </div>
+
+    <div id="view-ready" hidden>
     <h1>You're verified! 🎉</h1>
     <p class="sub">Your AmaliticZ account is active and ready.<br>Head back to the app to log in.</p>
 
@@ -424,13 +435,16 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     document.documentElement.classList.remove("needs-error");
     document.getElementById("status").hidden = true;
     document.getElementById("view-error").hidden = true;
+    document.getElementById("view-open").hidden = true;
     document.getElementById("view-ready").hidden = false;
+    document.title = "Email Verified – AmaliticZ";
   }
 
   function showAuthError(expired) {
     document.documentElement.classList.remove("needs-confirm");
     document.documentElement.classList.add("needs-error");
     document.getElementById("status").hidden = true;
+    document.getElementById("view-open").hidden = true;
     document.getElementById("view-ready").hidden = true;
     document.getElementById("error-title").textContent = expired ? "Link expired" : "Link unavailable";
     document.getElementById("error-body").textContent = expired
