@@ -8,6 +8,8 @@ on:
       - "*.html"
       - "assets/**"
       - "CNAME"
+      - "sitemap.xml"
+      - "robots.txt"
       - ".github/workflows/deploy-reset-page.yml"
   workflow_dispatch:
 

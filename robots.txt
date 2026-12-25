@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /reset-password
+Disallow: /verified
+Sitemap: https://www.amaliticz.com/sitemap.xml
