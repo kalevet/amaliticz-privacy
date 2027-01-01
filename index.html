@@ -11,19 +11,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <script>document.documentElement.classList.add("js");</script>
   <title>AmaliticZ – Know Where Every Dollar Goes</title>
-  <meta name="description" content="Import your Amazon order history and see where every dollar goes, by category and over time.">
+  <meta name="description" content="Find out how much you spent on Amazon, by category and over time.">
   <meta name="theme-color" content="#060608">
   <link rel="icon" href="Amaliticz_Icon.png" type="image/png">
   <link rel="apple-touch-icon" href="Amaliticz_Icon.png">
   <meta property="og:title" content="AmaliticZ – Know Where Every Dollar Goes">
-  <meta property="og:description" content="Import your Amazon order history and see where every dollar goes, by category and over time.">
+  <meta property="og:description" content="Find out how much you spent on Amazon, by category and over time.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://www.amaliticz.com/">
   <meta property="og:image" content="https://www.amaliticz.com/Amaliticz_Icon.png">
   <meta property="og:image:alt" content="AmaliticZ app icon">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="AmaliticZ – Know Where Every Dollar Goes">
-  <meta name="twitter:description" content="Import your Amazon order history and see where every dollar goes, by category and over time.">
+  <meta name="twitter:description" content="Find out how much you spent on Amazon, by category and over time.">
   <meta name="twitter:image" content="https://www.amaliticz.com/Amaliticz_Icon.png">
   <meta name="twitter:image:alt" content="AmaliticZ app icon">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -122,14 +122,41 @@
     .color-bar { height: 6px; display: flex; width: 100%; overflow: hidden; position: relative; z-index: 1; }
     .color-bar span { flex: 1; transform-origin: left center; }
 
-    .how, .features, .categories {
+    .how, .features, .categories, .faq {
       position: relative;
       z-index: 1;
       max-width: 1100px;
       margin: 0 auto;
       padding: 88px 24px;
     }
-    .categories { padding-top: 10px; padding-bottom: 100px; }
+    .categories { padding-top: 10px; padding-bottom: 40px; }
+    .faq { padding-top: 10px; padding-bottom: 100px; }
+    .faq-list { display: grid; gap: 2px; }
+    .faq-item {
+      background: var(--surface);
+      padding: 28px;
+    }
+    .faq-item:first-child { border-radius: 18px 18px 0 0; }
+    .faq-item:last-child { border-radius: 0 0 18px 18px; }
+    .faq-item h3 {
+      font-size: 26px;
+      line-height: 1;
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+    .faq-item p {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.65;
+    }
+    .note-line {
+      max-width: 720px;
+      margin: 28px auto 0;
+      text-align: center;
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.65;
+    }
 
     .section-label {
       font-size: 11px;
@@ -276,7 +303,7 @@
     }
     .cta-section .store-row { position: relative; z-index: 1; }
 
-    #features, #how-it-works, #download { scroll-margin-top: 120px; }
+    #features, #how-it-works, #download, #faq { scroll-margin-top: 120px; }
 
     @media (prefers-reduced-motion: no-preference) {
       html.js .hero-title,
@@ -300,8 +327,8 @@
 
     @media (max-width: 720px) {
       .hero { padding: 148px 16px 48px; }
-      .how, .features, .categories { padding-left: 16px; padding-right: 16px; }
-      #features, #how-it-works, #download { scroll-margin-top: 156px; }
+      .how, .features, .categories, .faq { padding-left: 16px; padding-right: 16px; }
+      #features, #how-it-works, #download, #faq { scroll-margin-top: 156px; }
     }
 
     @media (max-height: 760px) {
@@ -343,6 +370,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <div class="nav-links">
     <a href="#features">Features</a>
     <a href="#how-it-works">How it works</a>
+    <a href="#faq">FAQ</a>
     <a href="/support">Support</a>
   </div>
   <a class="nav-cta" href="#download">Download</a>
@@ -360,7 +388,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   </h1>
 
   <p class="hero-sub">
-    Import your Amazon order history. See it by category, by time, and by everything that matters.
+    Find out how much you spent on Amazon, by category and over time.
   </p>
 
   <div class="hero-actions" id="download">
@@ -418,13 +446,13 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   <ol class="how-grid">
     <li class="how-card">
       <span class="how-num">1</span>
-      <h3>Get your Amazon order history</h3>
-      <p>Start with the orders you already placed on Amazon.</p>
+      <h3>Request your Amazon data</h3>
+      <p>On the Amazon website, open Your Account. Under Manage your data, choose Request your data. Sign in if Amazon asks. Select the information you want to receive, then choose Submit Request. Open the confirmation email and select the validation link. When Amazon emails the secure download link, download your data. Install AmaliticZ while Amazon prepares the file, so the ZIP can be imported when it arrives.</p>
     </li>
     <li class="how-card">
       <span class="how-num">2</span>
-      <h3>Import it into AmaliticZ</h3>
-      <p>Bring that history into the app when you are ready.</p>
+      <h3>Import the ZIP into AmaliticZ</h3>
+      <p>Import the Amazon Your Orders ZIP. You do not need to unzip it first.</p>
     </li>
     <li class="how-card">
       <span class="how-num">3</span>
@@ -459,6 +487,8 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <p>Open the app and see the picture. Your imported orders, visualized in seconds.</p>
     </article>
   </div>
+  <p class="note-line">Price-drop alerts flag items that are cheaper now than what you paid. AmaliticZ currently supports Amazon accounts in the US, UK, Spain, Germany, Italy, France, and Israel.</p>
+  <p class="note-line">AmaliticZ is an independent app and is not affiliated with Amazon. We do not sell or rent your personal data.</p>
 </section>
 
 <section class="categories">
@@ -476,6 +506,33 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <div class="cat-pill" style="--dot: #7ec8e3"><div class="cat-dot"></div>Sports &amp; Outdoors</div>
     <div class="cat-pill" style="--dot: #e87a5a"><div class="cat-dot"></div>Pet Supplies</div>
     <div class="cat-pill" style="--dot: #8e8e93"><div class="cat-dot"></div>Uncategorized</div>
+  </div>
+</section>
+
+<section class="faq" id="faq">
+  <p class="section-label">FAQ</p>
+  <h2 class="section-title">COMMON QUESTIONS</h2>
+  <div class="faq-list">
+    <article class="faq-item">
+      <h3>How do I see my total Amazon spend?</h3>
+      <p>Request your order data from Amazon, import the ZIP into AmaliticZ, and review totals by category and over time.</p>
+    </article>
+    <article class="faq-item">
+      <h3>Why is the old order-history report gone?</h3>
+      <p>Amazon’s old Order History Reports page is no longer available. A request to that page now returns Amazon’s Page Not Found screen. Download a copy of your order data with Request your data instead.</p>
+    </article>
+    <article class="faq-item">
+      <h3>How long does Amazon take?</h3>
+      <p>Amazon emails a secure download link when the file is ready. Amazon’s public help does not give a wait time, so this page does not estimate one.</p>
+    </article>
+    <article class="faq-item">
+      <h3>Why can totals differ from bank statements?</h3>
+      <p>Amazon order totals and a bank statement can differ because of tax, shipping, refunds, and gift cards.</p>
+    </article>
+    <article class="faq-item">
+      <h3>Is my data private?</h3>
+      <p>AmaliticZ is an independent app and is not affiliated with Amazon. We do not sell or rent your personal data. See the <a href="/privacy">Privacy Policy</a>.</p>
+    </article>
   </div>
 </section>
 
@@ -552,7 +609,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   (function () {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     if (!("IntersectionObserver" in window)) return;
-    var nodes = document.querySelectorAll(".feature-card, .cat-pill, .how-card, .section-label, .section-title");
+    var nodes = document.querySelectorAll(".feature-card, .cat-pill, .how-card, .faq-item, .section-label, .section-title");
     var observer = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry, i) {
         if (!entry.isIntersecting) return;
